@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGMZHUB | Elite Sports & Marketing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #000000; --fg: #ffffff; --blue: #3b82f6; }
+        * { scroll-behavior: smooth; margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--fg); overflow-x: hidden; }
+        .font-heading { font-family: 'Space Grotesk', sans-serif; }
+        
+        nav { background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 1000; }
+        
+        .glass-card { background: #080808; border: 1px solid #1a1a1a; border-radius: 2rem; padding: 2.5rem; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); height: 100%; display: flex; flex-direction: column; }
+        .glass-card:hover { border-color: var(--blue); transform: translateY(-5px); background: #0c0c0c; }
+
+        .insta-gradient { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+
+        #chat-window { position: fixed; bottom: 100px; right: 24px; width: 360px; height: 500px; background: #0a0a0a; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; z-index: 2000; display: none; flex-direction: column; box-shadow: 0 25px 50px rgba(0,0,0,0.5); overflow: hidden; }
+        .msg { margin-bottom: 10px; padding: 12px 16px; border-radius: 18px; font-size: 13px; max-width: 85%; }
+        .msg-ai { background: #1a1a1a; align-self: flex-start; }
+        .msg-user { background: var(--blue); align-self: flex-end; font-weight: 600; }
+
+        .auth-overlay { position: fixed; inset: 0; background: black; z-index: 5000; display: flex; align-items: center; justify-content: center; }
+        
+        .badge-free { background: #22c55e; color: black; font-size: 8px; padding: 2px 8px; border-radius: 99px; font-weight: 900; letter-spacing: 1px; }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: inline-flex;
+            animation: marquee 25s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de Entrada -->
+    <div id="auth-screen" class="auth-overlay">
+        <div class="w-full max-w-xs text-center">
+            <h2 class="text-5xl font-black italic tracking-tighter mb-2 uppercase">AGMZHUB</h2>
+            <p class="text-[9px] font-bold tracking-[0.5em] opacity-30 mb-10 uppercase">Acceso Privado</p>
+            <input type="text" id="auth-name" placeholder="TU NOMBRE" class="w-full bg-zinc-900 border border-white/5 p-4 mb-4 text-white text-xs outline-none rounded-2xl focus:border-blue-500 transition text-center uppercase font-bold">
+            <button onclick="handleAuth()" class="w-full bg-white text-black py-4 font-black uppercase tracking-widest text-[10px] rounded-2xl hover:bg-blue-600 hover:text-white transition">Entrar al Hub</button>
+        </div>
+    </div>
+
+    <!-- Barra de Navegación -->
+    <nav class="fixed top-0 w-full px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-10">
+            <span class="text-xl font-black italic tracking-tighter uppercase cursor-pointer">AGMZHUB.</span>
+            <div class="hidden md:flex gap-8">
+                <a href="#servicios" class="text-[9px] uppercase font-black opacity-40 hover:opacity-100 tracking-widest transition">Servicios</a>
+                <a href="#podcast" class="text-[9px] uppercase font-black opacity-40 hover:opacity-100 tracking-widest transition">Podcast</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="btn-audio" onclick="playWelcomeAudio()" class="hidden bg-zinc-900 border border-white/5 px-4 py-2 rounded-full text-[9px] font-black tracking-widest uppercase flex items-center gap-2">
+                <span id="audio-label">Activar Voz</span>
+            </button>
+            <a href="https://ig.me/m/agmzdesigns" target="_blank" class="insta-gradient text-white px-5 py-2 rounded-full text-[9px] font-black uppercase tracking-widest">Abrir Chat</a>
+        </div>
+    </nav>
+
+    <main id="main-content" class="opacity-0 transition-opacity duration-1000 pt-32">
+        <!-- Hero Section -->
+        <header class="min-h-[75vh] flex flex-col items-center justify-center text-center px-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="badge-free uppercase">Promo Activa</div>
+                <p id="user-greeting" class="text-[9px] font-black tracking-[0.6em] uppercase opacity-40"></p>
+            </div>
+            <h1 class="text-7xl md:text-9xl font-heading font-black leading-none uppercase tracking-tighter mb-8">AGMZ<br>HUB.</h1>
+            <p class="max-w-md text-[11px] opacity-40 leading-loose tracking-[0.3em] uppercase mb-12">Expertos en elevar marcas personales de alto rendimiento. Tu primera auditoría es totalmente gratuita.</p>
+            
+            <div class="flex flex-col md:flex-row gap-4">
+                <a href="https://ig.me/m/agmzdesigns" target="_blank" class="bg-white text-black px-10 py-4 rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-blue-600 hover:text-white transition">Hablar por DM</a>
+                <a href="#podcast" class="border border-white/10 px-10 py-4 rounded-full text-[9px] font-black uppercase tracking-widest hover:bg-white hover:text-black transition">Ver Podcast</a>
+            </div>
+        </header>
+
+        <!-- Banner de Promoción -->
+        <section class="py-12 bg-blue-600 text-white overflow-hidden">
+            <div class="flex whitespace-nowrap animate-marquee">
+                <span class="text-xs font-black uppercase tracking-[0.5em] mx-10">Auditoría Gratis disponible • Habla con nosotros por DM • AGMZHUB Elite • Auditoría Gratis disponible •</span>
+                <span class="text-xs font-black uppercase tracking-[0.5em] mx-10">Auditoría Gratis disponible • Habla con nosotros por DM • AGMZHUB Elite • Auditoría Gratis disponible •</span>
+            </div>
+        </section>
+
+        <!-- Podcast Section -->
+        <section id="podcast" class="py-32 px-6 max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="glass-card relative overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&q=80&w=800" class="w-full h-96 object-cover rounded-xl mb-6 grayscale group-hover:grayscale-0 transition duration-700" alt="Podcast">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-black italic uppercase">The Hybrid Podcast</h4>
+                            <p class="text-[9px] opacity-40 uppercase tracking-widest font-bold">Mentalidad, Éxito y Estilo de Vida</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-blue-500 text-[9px] font-black tracking-[0.5em] uppercase mb-4 block">// El Podcast de AGMZ</span>
+                    <h2 class="text-5xl font-black italic uppercase tracking-tighter mb-8 leading-none">Contenido Híbrido</h2>
+                    <p class="text-[11px] opacity-40 leading-relaxed uppercase font-bold tracking-widest mb-10">Un espacio sin límites. Analizamos el marketing y el diseño, pero profundizamos en la mentalidad ganadora, la superación personal, el deporte de élite y las tendencias globales. Entrevistas exclusivas para perfiles ambiciosos que buscan la excelencia en todas sus facetas.</p>
+                    <a href="https://www.youtube.com/@agmzpro" target="_blank" class="bg-zinc-900 border border-white/10 px-8 py-4 rounded-xl text-[9px] font-black uppercase tracking-widest inline-block hover:bg-white hover:text-black transition">Escuchar Episodios</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Servicios y Tarifas -->
+        <section id="servicios" class="py-32 px-6 max-w-6xl mx-auto">
+            <div class="text-center mb-24">
+                <h2 class="text-5xl font-black italic uppercase tracking-tighter mb-4">Nuestros Servicios</h2>
+                <p class="text-[10px] opacity-30 uppercase tracking-[0.4em]">Selecciona tu pack. Todo se gestiona vía chat directo.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Auditoría -->
+                <div class="glass-card">
+                    <div class="flex justify-between items-start mb-6">
+                        <h3 class="text-2xl font-black italic uppercase">Auditoría</h3>
+                        <span class="badge-free">GRATIS</span>
+                    </div>
+                    <p class="text-[11px] opacity-30 mb-8 uppercase font-bold tracking-tighter leading-relaxed">Estudio inicial profundo de tu presencia digital para detectar oportunidades de crecimiento inmediatas.</p>
+                    <div class="mt-auto">
+                        <p class="text-2xl font-black mb-6 italic">0€ <span class="text-[10px] opacity-20 uppercase tracking-widest">/ por sesión</span></p>
+                        <a href="https://ig.me/m/agmzdesigns" target="_blank" class="block w-full bg-white text-black py-4 rounded-xl text-[9px] font-black uppercase text-center tracking-widest hover:bg-blue-600 hover:text-white transition">Solicitar DM</a>
+                    </div>
+                </div>
+                
+                <!-- Marketing Hub (ACTUALIZADO) -->
+                <div class="glass-card border-blue-500/30">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-black italic uppercase">Marketing Hub</h3>
+                        <p class="text-blue-500 text-[8px] font-black tracking-widest uppercase mt-1">Esencial de Marca</p>
+                    </div>
+                    <p class="text-[11px] opacity-30 mb-8 uppercase font-bold tracking-tighter leading-relaxed">Definición de identidad visual completa y creación de manuales de marca profesionales.</p>
+                    <div class="mt-auto">
+                        <p class="text-2xl font-black mb-6 italic text-blue-500">85€ <span class="text-[10px] opacity-50 uppercase tracking-widest text-white">/ pack</span></p>
+                        <a href="https://ig.me/m/agmzdesigns" target="_blank" class="block w-full bg-blue-600 text-white py-4 rounded-xl text-[9px] font-black uppercase text-center tracking-widest hover:bg-blue-500 transition">Contratar DM</a>
+                    </div>
+                </div>
+
+                <!-- Creative Art -->
+                <div class="glass-card">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-black italic uppercase">Creative Art</h3>
+                    </div>
+                    <p class="text-[11px] opacity-30 mb-8 uppercase font-bold tracking-tighter leading-relaxed">Diseño visual de alto impacto: Matchdays, portadas musicales y banners personalizados.</p>
+                    <div class="mt-auto">
+                        <p class="text-2xl font-black mb-6 italic">15€ <span class="text-[10px] opacity-20 uppercase tracking-widest">/ diseño</span></p>
+                        <a href="https://ig.me/m/agmzdesigns" target="_blank" class="block w-full bg-zinc-900 border border-white/5 py-4 rounded-xl text-[9px] font-black uppercase text-center tracking-widest hover:bg-white hover:text-black transition">Pedir por DM</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-20 border-t border-white/5 text-center px-6">
+            <p class="text-[9px] opacity-20 uppercase tracking-[0.5em] mb-4">© 2024 AGMZHUB System. Elite Marketing Experience.</p>
+            <div class="flex justify-center gap-6 opacity-40">
+                <a href="https://ig.me/m/agmzdesigns" target="_blank" class="hover:text-blue-500 transition uppercase text-[9px] font-bold">Instagram</a>
+                <a href="https://www.youtube.com/@agmzpro" target="_blank" class="hover:text-blue-500 transition uppercase text-[9px] font-bold">YouTube</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Botón Flotante Chat -->
+    <button onclick="toggleChat()" class="fixed bottom-6 right-6 w-16 h-16 bg-white text-black rounded-full flex items-center justify-center shadow-2xl z-[3000] hover:scale-110 transition active:scale-95">
+        <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    </button>
+
+    <!-- Ventana de Soporte -->
+    <div id="chat-window">
+        <div class="p-4 border-b border-white/5 bg-zinc-900 flex justify-between items-center">
+            <span class="text-[9px] font-black uppercase tracking-widest text-blue-500">Soporte AGMZHUB</span>
+            <button onclick="toggleChat()" class="opacity-20 hover:opacity-100 text-xs">✕</button>
+        </div>
+        <div id="chat-content" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
+            <div class="msg msg-ai">¡Hola! ¿Necesitas un manual de marca o una identidad visual profesional? Escríbeme o pulsa los botones para abrir Instagram.</div>
+        </div>
+        <div class="p-3 bg-black flex gap-2">
+            <input type="text" id="chat-input" placeholder="Tu mensaje..." class="flex-1 bg-zinc-900 border border-white/5 p-3 rounded-xl text-xs outline-none focus:border-blue-500" onkeypress="if(event.key==='Enter') sendChat()">
+            <button onclick="sendChat()" class="bg-blue-600 px-4 rounded-xl text-xs font-black">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "";
+        let audioUrl = null;
+
+        function handleAuth() {
+            const name = document.getElementById('auth-name').value;
+            if(!name) return;
+            sessionStorage.setItem('agmz_session', name);
+            initHub(name);
+        }
+
+        function initHub(name) {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('main-content').classList.remove('opacity-0');
+            document.getElementById('user-greeting').innerText = `BIENVENIDO A AGMZHUB // ${name.toUpperCase()}`;
+            setupAudio(name);
+        }
+
+        async function setupAudio(name) {
+            const btn = document.getElementById('btn-audio');
+            btn.style.display = 'flex';
+            
+            const prompt = `Di en castellano de España con voz profesional y motivadora: "Hola ${name}, bienvenido a AGMZHUB. He actualizado el Marketing Hub para centrarlo en lo que necesitas: identidades visuales y manuales de marca profesionales. Tienes la primera auditoría totalmente gratis. ¡Elige tu pack y hablamos por DM!"`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { 
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+                        }
+                    })
+                });
+                const data = await res.json();
+                const pcm = data.candidates[0].content.parts[0].inlineData.data;
+                const binary = atob(pcm);
+                const array = new Uint8Array(binary.length);
+                for(let i=0; i<binary.length; i++) array[i] = binary.charCodeAt(i);
+                
+                const header = createWavHeader(array.length, 24000);
+                audioUrl = URL.createObjectURL(new Blob([header, array], { type: 'audio/wav' }));
+                playWelcomeAudio();
+            } catch(e) {}
+        }
+
+        function playWelcomeAudio() {
+            if(audioUrl) {
+                const a = new Audio(audioUrl);
+                a.play();
+                document.getElementById('audio-label').innerText = "Voz ON";
+                a.onended = () => document.getElementById('audio-label').innerText = "Repetir Voz";
+            }
+        }
+
+        function createWavHeader(length, sampleRate) {
+            const buffer = new ArrayBuffer(44); const v = new DataView(buffer);
+            v.setUint32(0, 0x52494646, false); v.setUint32(4, 36 + length, true);
+            v.setUint32(8, 0x57415645, false); v.setUint32(12, 0x666d7420, false);
+            v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+            v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+            v.setUint32(36, 0x64617461, false); v.setUint32(40, length, true);
+            return buffer;
+        }
+
+        function toggleChat() { 
+            const w = document.getElementById('chat-window');
+            w.style.display = w.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chat-input');
+            const content = document.getElementById('chat-content');
+            if(!input.value) return;
+            const text = input.value; input.value = '';
+            content.innerHTML += `<div class="msg msg-user">${text}</div>`;
+            content.scrollTop = content.scrollHeight;
+
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: text }] }],
+                        systemInstruction: { parts: [{ text: "Eres el soporte de AGMZHUB. Marketing Hub ahora se enfoca en manuales de marca e identidades visuales por 85€. Auditoría inicial gratis. Diseño creativo 15€. Para contratar, envía siempre al chat directo: https://ig.me/m/agmzdesigns." }] }
+                    })
+                });
+                const d = await r.json();
+                content.innerHTML += `<div class="msg msg-ai">${d.candidates[0].content.parts[0].text}</div>`;
+                content.scrollTop = content.scrollHeight;
+            } catch(e) {}
+        }
+
+        window.onload = () => {
+            const s = sessionStorage.getItem('agmz_session');
+            if(s) initHub(s);
+        }
+    </script>
+</body>
+</html>
+
